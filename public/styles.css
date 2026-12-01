@@ -96,13 +96,23 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .notice { margin: 16px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--elev-bg); color: var(--elev); font-size: .9rem; }
 .error { padding: 12px 14px; border-radius: 10px; background: var(--high-bg); color: var(--high); margin-bottom: 16px; }
 
-.progress-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-.log { list-style: none; margin: 14px 0; padding: 0; max-height: 220px; overflow-y: auto; font: .82rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-.log li { padding: 2px 0; overflow-wrap: anywhere; }
-.log li::before { content: "› "; color: var(--accent); }
+.steps { margin: 0 0 14px; padding-left: 20px; }
+.steps li { margin-bottom: 4px; }
+textarea.prompt { font: .82rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+#results-card label { margin-bottom: 10px; }
+#results-card select { margin-top: 5px; }
+.ai-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.ai-links a { text-decoration: none; font-weight: 600; font-size: .88rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.ai-links a:hover { border-color: var(--accent); }
+.chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--cbg); color: var(--c); font-size: .85rem; font-weight: 600; }
+.chip-x { background: none; border: 0; color: inherit; font: inherit; font-size: 1.1rem; line-height: 1; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; }
+.chip-x:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.verdict .notice { margin: 4px 0 12px; }
+.error[hidden] { display: none; }
+@media print {
+  .top, .foot, #check-form, #prompt-card, #results-card, .actions { display: none !important; }
+}
 
 /* Report */
 .verdict { border-left: 6px solid var(--c); background: var(--surface); }

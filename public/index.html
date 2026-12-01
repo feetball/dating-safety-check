@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <!-- Static hosting (GitHub Pages): set content to your deployed backend URL to enable AI features. -->
-  <meta name="api-base" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Dating Safety Check</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -30,9 +29,10 @@
     <!-- ───────── Background check ───────── -->
     <section id="tab-check" class="panel">
       <h1>Know who you're meeting.</h1>
-      <p class="lede">Enter what your match told you. We search public news, court coverage, registries and scam reports, verify their story, and flag anything that bears on your safety.</p>
+      <p class="lede">Enter what your match told you. We turn it into a research prompt for the AI assistant you already use. It searches news, court coverage, registries and scam reports, checks their story, and flags anything that bears on your safety. Paste the replies back here and we combine them into one report.</p>
 
       <form id="check-form" class="card" autocomplete="off">
+        <h2>Step 1 · Who are you meeting?</h2>
         <div class="grid">
           <label class="span2">Full name <span class="req">required</span>
             <input name="name" required minlength="3" maxlength="120" placeholder="First and last name">
@@ -62,16 +62,53 @@
           <span>I'm checking someone I've matched with or plan to meet, for my own safety.</span>
         </label>
         <div class="actions">
-          <button type="submit" class="primary" id="check-btn">Run safety check</button>
+          <button type="submit" class="primary" id="check-btn">Create AI prompt</button>
           <button type="button" class="ghost" id="to-records">Open manual records toolkit</button>
         </div>
-        <p class="notice" id="ai-off" hidden>AI research isn't available on this deployment. The manual records toolkit, message scan and date plan all work without it.</p>
       </form>
 
-      <div id="progress" class="card" hidden>
-        <div class="progress-head"><span class="spinner"></span><strong id="progress-status">Starting research…</strong><span id="progress-count" class="muted"></span></div>
-        <ul id="progress-log" class="log"></ul>
-        <p class="muted small">A full check runs dozens of searches and usually takes 2–5 minutes. Keep this tab open.</p>
+      <div id="prompt-card" class="card" hidden>
+        <h2>Step 2 · Run it in your AI</h2>
+        <ol class="steps">
+          <li>Copy the prompt.</li>
+          <li>Open your AI and make sure <strong>web search is on</strong> — or use Deep Research for the most thorough check.</li>
+          <li>Paste, send, and wait for the full answer.</li>
+        </ol>
+        <textarea id="prompt-text" class="prompt" rows="9" readonly></textarea>
+        <div class="actions">
+          <button type="button" class="primary" id="prompt-copy">Copy prompt</button>
+        </div>
+        <div class="ai-links">
+          <span class="muted small">Open:</span>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+          <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+          <a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">Perplexity</a>
+          <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot</a>
+        </div>
+        <p class="hint">Tip: run it in two or more AIs. Each one searches differently, and findings more than one of them turns up are marked as corroborated.</p>
+      </div>
+
+      <div id="results-card" class="card">
+        <h2>Step 3 · Paste the results</h2>
+        <p class="muted">Copy the AI's whole reply, including the JSON block at the end, and paste it here. Add as many replies as you like; they're merged into one report below.</p>
+        <label>Which AI is this from?
+          <select id="res-source">
+            <option>ChatGPT</option>
+            <option>Claude</option>
+            <option>Gemini</option>
+            <option>Perplexity</option>
+            <option>Copilot</option>
+            <option>Other AI</option>
+          </select>
+        </label>
+        <textarea id="res-text" rows="7" placeholder="Paste the AI's full reply here…"></textarea>
+        <p id="res-error" class="error" hidden></p>
+        <div class="actions">
+          <button type="button" class="primary" id="res-add">Add to report</button>
+          <button type="button" class="ghost" id="res-clear" hidden>Clear all results</button>
+        </div>
+        <ul id="res-list" class="chips"></ul>
       </div>
 
       <div id="report" hidden></div>
@@ -95,12 +132,12 @@
     <!-- ───────── Message scan ───────── -->
     <section id="tab-messages" class="panel" hidden>
       <h1>Message red-flag scan</h1>
-      <p class="lede">Paste your conversation. The instant scan runs entirely in your browser; the AI review reads tone and manipulation patterns a keyword scan misses.</p>
+      <p class="lede">Paste your conversation. The instant scan runs entirely in your browser. For a deeper read of tone and manipulation, copy the AI review prompt (it includes your conversation) and paste it into your own AI.</p>
       <div class="card">
         <textarea id="msg-text" rows="10" placeholder="Paste the messages here…"></textarea>
         <div class="actions">
           <button class="primary" id="msg-scan">Instant scan</button>
-          <button class="ghost" id="msg-ai">AI review</button>
+          <button class="ghost" id="msg-ai">Copy AI review prompt</button>
         </div>
       </div>
       <div id="msg-result"></div>
@@ -172,8 +209,8 @@
   </main>
 
   <footer class="wrap foot">
-    <p><strong>What this is not.</strong> A clean result does not mean someone is safe — most people who harm dates have no public record. Results can also be about a different person with the same name; check the match confidence on every finding before acting on it. This tool is not a consumer reporting agency and must not be used for employment, tenancy, credit or insurance decisions, or to harass or locate anyone.</p>
-    <p>Searches are not stored. Your date plan and checklist stay in this browser only.</p>
+    <p><strong>What this is not.</strong> A clean result does not mean someone is safe — most people who harm dates have no public record. AI assistants can also confuse people with the same name or get details wrong; check the match confidence and open the source for every finding before acting on it. This tool is not a consumer reporting agency and must not be used for employment, tenancy, credit or insurance decisions, or to harass or locate anyone.</p>
+    <p>This site sends nothing anywhere: no server, no tracking. The prompts go only where you paste them. Your check stays in this tab until you close it; your date plan and checklist stay in this browser.</p>
   </footer>
 
   <div id="alarm" class="alarm" hidden>
