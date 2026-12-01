@@ -74,12 +74,14 @@
           <li>Open your AI and make sure <strong>web search is on</strong> — or use Deep Research for the most thorough check.</li>
           <li>Paste, send, and wait for the full answer.</li>
         </ol>
-        <textarea id="prompt-text" class="prompt" rows="9" readonly></textarea>
+        <textarea id="prompt-text" class="prompt" rows="9" spellcheck="false" aria-label="AI prompt"></textarea>
         <div class="actions">
           <button type="button" class="primary" id="prompt-copy">Copy prompt</button>
+          <button type="button" class="ghost" id="prompt-share" hidden>Share to an AI app</button>
         </div>
         <div class="ai-links">
           <span class="muted small">Open:</span>
+          <a href="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok</a>
           <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
           <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
           <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
@@ -94,6 +96,7 @@
         <p class="muted">Copy the AI's whole reply, including the JSON block at the end, and paste it here. Add as many replies as you like; they're merged into one report below.</p>
         <label>Which AI is this from?
           <select id="res-source">
+            <option>Grok</option>
             <option>ChatGPT</option>
             <option>Claude</option>
             <option>Gemini</option>

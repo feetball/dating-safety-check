@@ -163,15 +163,43 @@ ${JSON_TEMPLATE}
 \`\`\``;
 }
 
-async function copyText(text, btn, label, fallbackSelect) {
-  try {
-    await navigator.clipboard.writeText(text);
-    btn.textContent = "Copied ✓";
-  } catch {
-    fallbackSelect?.select();
-    btn.textContent = "Press Ctrl/⌘+C to copy";
+// execCommand runs synchronously inside the tap, which is what iOS Safari and
+// in-app browsers (Instagram, Facebook, Messages previews) need; the async
+// Clipboard API is only a fallback because the tap gesture is gone once it
+// rejects.
+function legacyCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:-9999px;font-size:16px;opacity:0";
+  document.body.append(ta);
+  ta.focus({ preventScroll: true });
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function copyText(text, btn, label, visibleBox) {
+  let ok = legacyCopy(text);
+  if (!ok && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch { ok = false; }
   }
-  setTimeout(() => (btn.textContent = label), 2500);
+  if (ok) {
+    btn.textContent = "Copied ✓";
+  } else {
+    if (visibleBox) {
+      visibleBox.focus();
+      visibleBox.setSelectionRange(0, visibleBox.value.length);
+    }
+    btn.textContent = "Couldn't copy — tap and hold the text, then Select All → Copy";
+  }
+  setTimeout(() => (btn.textContent = label), ok ? 2500 : 6000);
 }
 
 function showPrompt(scroll) {
@@ -186,6 +214,12 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   showPrompt(true);
 });
+if (navigator.share) {
+  $("#prompt-share").hidden = false;
+  $("#prompt-share").addEventListener("click", async () => {
+    try { await navigator.share({ text: $("#prompt-text").value }); } catch { /* cancelled */ }
+  });
+}
 $("#prompt-copy").addEventListener("click", (event) =>
   copyText($("#prompt-text").value, event.currentTarget, "Copy prompt", $("#prompt-text")));
 

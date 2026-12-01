@@ -9,7 +9,7 @@ Live site: https://feetball.github.io/dating-safety-check/
 ## How the background check works
 
 1. **Enter what they told you:** name, age, city, job, handles, their story.
-2. **Copy the prompt** into ChatGPT, Claude, Gemini, Perplexity or Copilot with
+2. **Copy the prompt** into Grok, ChatGPT, Claude, Gemini, Perplexity or Copilot with
    web search (or Deep Research) on. The prompt has the AI search news, court
    coverage, registries, scam reports and social profiles, rate how likely
    each finding is really about *this* person, cite sources, and end its reply
