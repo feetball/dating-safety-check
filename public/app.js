@@ -46,12 +46,19 @@ const form = $("#check-form");
 const progress = $("#progress");
 const reportBox = $("#report");
 
-fetch("/api/status").then((r) => r.json()).then(({ ai }) => {
-  if (ai) return;
+// Backend location. Empty = same origin (node server.js). On a static host
+// such as GitHub Pages, set <meta name="api-base"> to a deployed backend URL.
+const API = (document.querySelector('meta[name="api-base"]')?.content || "").replace(/\/$/, "");
+
+function aiOff() {
   $("#ai-off").hidden = false;
   $("#check-btn").disabled = true;
   $("#msg-ai").disabled = true;
-}).catch(() => {});
+}
+fetch(`${API}/api/status`)
+  .then((r) => (r.ok ? r.json() : { ai: false }))
+  .then(({ ai }) => ai || aiOff())
+  .catch(aiOff);
 
 form.addEventListener("input", () => {
   const data = new FormData(form);
@@ -92,7 +99,7 @@ form.addEventListener("submit", async (event) => {
   };
 
   try {
-    const res = await fetch("/api/check", {
+    const res = await fetch(`${API}/api/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -314,7 +321,7 @@ $("#msg-ai").addEventListener("click", async (event) => {
   btn.disabled = true;
   btn.textContent = "Reviewing…";
   try {
-    const res = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const res = await fetch(`${API}/api/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     renderMessageResult({ risk: data.risk_level, summary: data.summary, flags: data.flags, advice: data.advice, source: "AI review" });

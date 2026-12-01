@@ -40,6 +40,18 @@ Without a key the app still runs; the two AI features are disabled.
 A full check uses up to 30 web searches plus page fetches, so expect roughly
 2–5 minutes and a non-trivial token cost per run.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` publishes `public/` to GitHub Pages on every push
+to `main`. Enable it once under **Settings → Pages → Source: GitHub Actions**.
+
+Pages is static hosting, so on its own the site runs the records toolkit,
+instant message scan, date plan and help pages; the two AI features are
+disabled because there is nowhere to keep the API key. To enable them, host
+`server.js` somewhere (Render, Fly, Railway…) with `ANTHROPIC_API_KEY` and
+`ALLOWED_ORIGIN=https://<user>.github.io`, then put that server's URL in the
+`<meta name="api-base">` tag in `public/index.html`.
+
 ## Scope and privacy
 
 The check is deliberately limited to safety: violence, sexual offenses,

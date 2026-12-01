@@ -73,9 +73,22 @@ async function serveStatic(req, res) {
   }
 }
 
+// Set ALLOWED_ORIGIN (e.g. https://user.github.io) when the frontend is
+// hosted separately from this server.
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
+
 const server = http.createServer(async (req, res) => {
   const ip = req.socket.remoteAddress || "unknown";
   try {
+    if (ALLOWED_ORIGIN && req.url.startsWith("/api/")) {
+      res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Vary", "Origin");
+      if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        return res.end();
+      }
+    }
     if (req.method === "GET" && req.url === "/api/status") {
       return sendJson(res, 200, { ai: aiAvailable() });
     }

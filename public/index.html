@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <!-- Static hosting (GitHub Pages): set content to your deployed backend URL to enable AI features. -->
+  <meta name="api-base" content="">
   <title>Dating Safety Check</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -63,7 +65,7 @@
           <button type="submit" class="primary" id="check-btn">Run safety check</button>
           <button type="button" class="ghost" id="to-records">Open manual records toolkit</button>
         </div>
-        <p class="notice" id="ai-off" hidden>AI research isn't configured on this server. The manual records toolkit, message scan and date plan all work without it.</p>
+        <p class="notice" id="ai-off" hidden>AI research isn't available on this deployment. The manual records toolkit, message scan and date plan all work without it.</p>
       </form>
 
       <div id="progress" class="card" hidden>
