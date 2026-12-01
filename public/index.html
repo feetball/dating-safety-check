@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <!-- Static hosting (GitHub Pages): set content to your deployed backend URL to enable AI features. -->
+  <meta name="api-base" content="">
+  <title>Dating Safety Check</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Dating Safety Check</span>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="check" aria-selected="true">Background check</button>
+        <button role="tab" data-tab="records" aria-selected="false">Records toolkit</button>
+        <button role="tab" data-tab="messages" aria-selected="false">Message scan</button>
+        <button role="tab" data-tab="plan" aria-selected="false">Date plan</button>
+        <button role="tab" data-tab="help" aria-selected="false">Get help</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ───────── Background check ───────── -->
+    <section id="tab-check" class="panel">
+      <h1>Know who you're meeting.</h1>
+      <p class="lede">Enter what your match told you. We search public news, court coverage, registries and scam reports, verify their story, and flag anything that bears on your safety.</p>
+
+      <form id="check-form" class="card" autocomplete="off">
+        <div class="grid">
+          <label class="span2">Full name <span class="req">required</span>
+            <input name="name" required minlength="3" maxlength="120" placeholder="First and last name">
+          </label>
+          <label>Age (or range)
+            <input name="age" maxlength="20" placeholder="34">
+          </label>
+          <label>City / state
+            <input name="location" maxlength="120" placeholder="Austin, TX">
+          </label>
+          <label>Job, employer or school they mentioned
+            <input name="occupation" maxlength="160" placeholder="Nurse at St. David's">
+          </label>
+          <label>App you met on
+            <input name="platform" maxlength="80" placeholder="Hinge">
+          </label>
+          <label class="span2">Usernames or social handles they shared
+            <input name="handles" maxlength="300" placeholder="@handle, Snapchat name…">
+          </label>
+          <label class="span2">Anything else they've told you
+            <textarea name="claims" rows="3" maxlength="1500" placeholder="Divorced, two kids, moved from Chicago in 2022, served in the Navy…"></textarea>
+          </label>
+        </div>
+        <p class="hint" id="detail-hint">Name only works, but names are shared by many people. Each extra detail makes the match far more reliable.</p>
+        <label class="check">
+          <input type="checkbox" name="purpose" required>
+          <span>I'm checking someone I've matched with or plan to meet, for my own safety.</span>
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary" id="check-btn">Run safety check</button>
+          <button type="button" class="ghost" id="to-records">Open manual records toolkit</button>
+        </div>
+        <p class="notice" id="ai-off" hidden>AI research isn't available on this deployment. The manual records toolkit, message scan and date plan all work without it.</p>
+      </form>
+
+      <div id="progress" class="card" hidden>
+        <div class="progress-head"><span class="spinner"></span><strong id="progress-status">Starting research…</strong><span id="progress-count" class="muted"></span></div>
+        <ul id="progress-log" class="log"></ul>
+        <p class="muted small">A full check runs dozens of searches and usually takes 2–5 minutes. Keep this tab open.</p>
+      </div>
+
+      <div id="report" hidden></div>
+    </section>
+
+    <!-- ───────── Records toolkit ───────── -->
+    <section id="tab-records" class="panel" hidden>
+      <h1>Records toolkit</h1>
+      <p class="lede">Official registries and court systems mostly can't be reached by search engines. These links take you straight to the source with the search pre-filled where the site allows it.</p>
+      <div class="card">
+        <div class="grid">
+          <label>Full name <input id="rk-name" placeholder="First and last name"></label>
+          <label>City / state <input id="rk-location" placeholder="Austin, TX"></label>
+          <label>Username / handle <input id="rk-handle" placeholder="@handle"></label>
+          <label>Phone number <input id="rk-phone" placeholder="512-555-0100"></label>
+        </div>
+      </div>
+      <div id="rk-links"></div>
+    </section>
+
+    <!-- ───────── Message scan ───────── -->
+    <section id="tab-messages" class="panel" hidden>
+      <h1>Message red-flag scan</h1>
+      <p class="lede">Paste your conversation. The instant scan runs entirely in your browser; the AI review reads tone and manipulation patterns a keyword scan misses.</p>
+      <div class="card">
+        <textarea id="msg-text" rows="10" placeholder="Paste the messages here…"></textarea>
+        <div class="actions">
+          <button class="primary" id="msg-scan">Instant scan</button>
+          <button class="ghost" id="msg-ai">AI review</button>
+        </div>
+      </div>
+      <div id="msg-result"></div>
+    </section>
+
+    <!-- ───────── Date plan ───────── -->
+    <section id="tab-plan" class="panel" hidden>
+      <h1>First-date safety plan</h1>
+      <p class="lede">Tell a friend exactly where you'll be, set a check-in timer, and run through the checklist. Saved only in this browser.</p>
+
+      <div class="card">
+        <h2>Share your plan</h2>
+        <div class="grid">
+          <label>Who you're meeting <input id="pl-who" placeholder="Name"></label>
+          <label>Their profile link or handle <input id="pl-profile" placeholder="Hinge: Alex, 34 / @handle"></label>
+          <label>Where <input id="pl-where" placeholder="Venue name and address"></label>
+          <label>When <input id="pl-when" type="datetime-local"></label>
+          <label>How you're getting there and back <input id="pl-transport" placeholder="Driving myself"></label>
+          <label>I'll check in by <input id="pl-checkin" type="time"></label>
+          <label class="span2">Code word that means "call me with an excuse" <input id="pl-code" placeholder="e.g. 'How's the dog?'"></label>
+        </div>
+        <pre id="pl-preview" class="preview"></pre>
+        <div class="actions">
+          <button class="primary" id="pl-share">Share with a friend</button>
+          <button class="ghost" id="pl-copy">Copy text</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Check-in timer</h2>
+        <p class="muted">If the timer runs out before you tap "I'm OK", this tab sounds an alarm and shows a notification reminding you to check in — and your friend knows to call if they haven't heard from you.</p>
+        <div class="timer-row">
+          <select id="tm-mins">
+            <option value="30">30 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="90">1.5 hours</option>
+            <option value="120">2 hours</option>
+            <option value="180">3 hours</option>
+          </select>
+          <button class="primary" id="tm-start">Start timer</button>
+          <button class="ghost" id="tm-ok" hidden>I'm OK — stop</button>
+          <span id="tm-display" class="timer"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Before you go</h2>
+        <ul id="pl-checklist" class="checklist"></ul>
+      </div>
+    </section>
+
+    <!-- ───────── Help ───────── -->
+    <section id="tab-help" class="panel" hidden>
+      <h1>Get help</h1>
+      <p class="lede">If you're in immediate danger, call 911 (US) or your local emergency number.</p>
+      <div class="cards2">
+        <a class="card link" href="https://www.thehotline.org/" target="_blank" rel="noopener noreferrer"><h2>National Domestic Violence Hotline</h2><p>1-800-799-7233 · text START to 88788 · 24/7</p></a>
+        <a class="card link" href="https://www.rainn.org/" target="_blank" rel="noopener noreferrer"><h2>RAINN Sexual Assault Hotline</h2><p>1-800-656-4673 · online chat · 24/7</p></a>
+        <a class="card link" href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer"><h2>Report a romance scam — FTC</h2><p>Report money requests, fake profiles and investment pitches.</p></a>
+        <a class="card link" href="https://www.ic3.gov/" target="_blank" rel="noopener noreferrer"><h2>FBI Internet Crime Complaint Center</h2><p>For online fraud and sextortion, especially if money was sent.</p></a>
+        <a class="card link" href="https://stopncii.org/" target="_blank" rel="noopener noreferrer"><h2>StopNCII</h2><p>Stop intimate images from being shared without your consent.</p></a>
+        <a class="card link" href="https://988lifeline.org/" target="_blank" rel="noopener noreferrer"><h2>988 Suicide &amp; Crisis Lifeline</h2><p>Call or text 988 · 24/7</p></a>
+      </div>
+      <div class="card">
+        <h2>Also report inside the app</h2>
+        <p>Every major dating app has an in-app report button on the profile and in the chat. Reporting gets scammers and abusers removed for the next person too. Screenshot the profile and conversation first — they disappear when an account is banned or unmatched.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p><strong>What this is not.</strong> A clean result does not mean someone is safe — most people who harm dates have no public record. Results can also be about a different person with the same name; check the match confidence on every finding before acting on it. This tool is not a consumer reporting agency and must not be used for employment, tenancy, credit or insurance decisions, or to harass or locate anyone.</p>
+    <p>Searches are not stored. Your date plan and checklist stay in this browser only.</p>
+  </footer>
+
+  <div id="alarm" class="alarm" hidden>
+    <div>
+      <h2>Check-in time</h2>
+      <p>Your timer ran out. Text your friend now.</p>
+      <button class="primary" id="alarm-ok">I'm OK</button>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
