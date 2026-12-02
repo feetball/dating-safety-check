@@ -19,6 +19,10 @@ Live site: https://feetball.github.io/dating-safety-check/
    title, and ones that more than one AI found are marked as corroborated.
    Where AIs disagree, it shows the most cautious verdict and says so.
    Contradicted claims win over supported ones.
+4. **Compare the AIs.** With two or more replies, a comparison panel shows
+   each AI's verdict and identity call, a grid of which AI found which
+   finding (and how serious it rated it), and a grid of how each AI judged
+   each claim, with contradictions between AIs highlighted.
 
 ## Other features
 

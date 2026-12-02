@@ -93,7 +93,7 @@
 
       <div id="results-card" class="card">
         <h2>Step 3 · Paste the results</h2>
-        <p class="muted">Copy the AI's whole reply, including the JSON block at the end, and paste it here. Add as many replies as you like; they're merged into one report below.</p>
+        <p class="muted">Copy the AI's whole reply, including the JSON block at the end, and paste it here. Add replies from as many AIs as you like: they're merged into one report and compared side by side.</p>
         <label>Which AI is this from?
           <select id="res-source">
             <option>Grok</option>
@@ -112,6 +112,7 @@
           <button type="button" class="ghost" id="res-clear" hidden>Clear all results</button>
         </div>
         <ul id="res-list" class="chips"></ul>
+        <p id="res-more" class="hint" hidden>Now paste the same prompt into a second AI and add its reply here to see them compared side by side.</p>
       </div>
 
       <div id="report" hidden></div>

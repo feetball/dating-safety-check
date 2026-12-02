@@ -110,6 +110,23 @@ textarea.prompt { font: .82rem/1.5 ui-monospace, Menlo, Consolas, monospace; col
 .chip-x:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
 .verdict .notice { margin: 4px 0 12px; }
 .error[hidden] { display: none; }
+.table-scroll { overflow-x: auto; margin: 8px 0 18px; border: 1px solid var(--line); border-radius: 10px; }
+table.compare { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.compare th, .compare td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.compare thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; background: var(--bg); }
+.compare th:first-child, .compare td:first-child { text-align: left; }
+.compare tbody th { font-weight: 600; white-space: normal; min-width: 160px; }
+.compare td.miss { color: var(--muted); }
+.compare tbody th, .compare thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+.compare thead th:first-child { background: var(--bg); }
+.compare tr.conflict th { background: var(--high-bg); }
+@media (max-width: 560px) { .compare tbody th { min-width: 120px; max-width: 150px; } }
+.compare tr.conflict { background: var(--high-bg); }
+.compare-card h3 { margin-top: 18px; }
+.block { display: block; font-weight: 400; }
+.block-pill { margin-top: 4px; }
+.quotes li { color: var(--muted); }
+.quotes strong { color: var(--ink); }
 @media print {
   .top, .foot, #check-form, #prompt-card, #results-card, .actions { display: none !important; }
 }
