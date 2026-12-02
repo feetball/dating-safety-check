@@ -308,7 +308,7 @@ function aggregate(results) {
       const keys = f.sources.map(normUrl);
       const match = findings.find((x) => x.urlKeys.some((k) => keys.includes(k)) || normText(x.title) === normText(f.title));
       if (!match) {
-        findings.push({ ...f, sources: [...f.sources], urlKeys: keys, reportedBy: [labels[i]], tools: new Set([r.source]) });
+        findings.push({ ...f, sources: [...f.sources], urlKeys: keys, reportedBy: [labels[i]], tools: new Set([r.source]), bySource: { [labels[i]]: f.severity } });
         continue;
       }
       match.severity = higher(SEV_ORDER, match.severity, f.severity);
@@ -321,6 +321,7 @@ function aggregate(results) {
         }
       });
       if (!match.reportedBy.includes(labels[i])) match.reportedBy.push(labels[i]);
+      match.bySource[labels[i]] = higher(SEV_ORDER, match.bySource[labels[i]] || "info", f.severity);
       match.tools.add(r.source);
     }
   });
@@ -334,12 +335,18 @@ function aggregate(results) {
   results.forEach((r, i) => {
     for (const c of r.data.verified_claims) {
       const key = normText(c.claim);
-      const existing = claims.get(key) || { claim: c.claim, status: "unverified", notes: [] };
+      const existing = claims.get(key) || { claim: c.claim, status: "unverified", notes: [], bySource: {} };
       existing.status = higher(STATUS_ORDER, existing.status, c.status);
+      existing.bySource[labels[i]] = higher(STATUS_ORDER, existing.bySource[labels[i]] || "unverified", c.status);
       if (c.note) existing.notes.push(results.length > 1 ? `${labels[i]}: ${c.note}` : c.note);
       claims.set(key, existing);
     }
   });
+
+  for (const c of claims.values()) {
+    const statuses = Object.values(c.bySource);
+    c.conflict = statuses.includes("supported") && statuses.includes("contradicted");
+  }
 
   const verdicts = results.map((r, i) => ({ label: labels[i], risk: r.data.risk_level }));
   return {
@@ -355,6 +362,15 @@ function aggregate(results) {
     not_checked: uniqueText(results.flatMap((r) => r.data.not_checked)),
     next_steps: uniqueText(results.flatMap((r) => r.data.next_steps)),
     count: results.length,
+    labels,
+    perAI: results.map((r, i) => ({
+      label: labels[i],
+      risk: r.data.risk_level,
+      headline: r.data.headline,
+      identity: r.data.identity.confidence,
+      findings: r.data.findings.length,
+      serious: r.data.findings.filter((f) => f.severity === "serious").length,
+    })),
   };
 }
 
@@ -401,11 +417,89 @@ function renderResults() {
       remove);
   }));
   $("#res-clear").hidden = results.length === 0;
+  $("#res-add").textContent = results.length ? "Add another AI's reply" : "Add to report";
+  $("#res-more").hidden = results.length !== 1;
   if (results.length) renderReport(aggregate(results));
   else {
     reportBox.hidden = true;
     reportBox.replaceChildren();
   }
+}
+
+const SEV_LABEL = { info: "Info", caution: "Caution", serious: "Serious" };
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+
+function compareSection(r) {
+  const n = r.count;
+  const scroll = (...rows) => el("div", { class: "table-scroll" }, el("table", { class: "compare" }, ...rows));
+  const head = (...cols) => el("thead", {}, el("tr", {}, cols.map((c) => el("th", { scope: "col", text: c }))));
+  const miss = () => el("td", { class: "miss", "aria-label": "Not reported", text: "—" });
+
+  const shared = r.findings.filter((f) => f.corroborated).length;
+  const conflicts = r.verified_claims.filter((c) => c.conflict);
+  const points = [
+    r.disagreement
+      ? `They disagree on the overall risk — the report above uses the most cautious verdict.`
+      : `All ${n} agree on the overall risk: ${RISK_LABEL[r.risk_level]}.`,
+    r.findings.length &&
+      `${shared} of ${r.findings.length} finding${r.findings.length === 1 ? " was" : "s were"} reported by more than one AI.`,
+    conflicts.length &&
+      `${conflicts.length} claim${conflicts.length === 1 ? "" : "s"} where the AIs reached opposite conclusions — check the source yourself.`,
+  ].filter(Boolean);
+
+  const overview = scroll(
+    head("AI", "Verdict", "Identity", "Findings", "Serious"),
+    el("tbody", {}, r.perAI.map((a) => el("tr", {},
+      el("th", { scope: "row", text: a.label }),
+      el("td", {}, el("span", { class: `pill r-${a.risk}`, text: RISK_LABEL[a.risk] })),
+      el("td", { text: IDENTITY_LABEL[a.identity] }),
+      el("td", { text: String(a.findings) }),
+      el("td", { class: a.serious ? "s-contradicted" : "", text: String(a.serious) }),
+    ))),
+  );
+
+  const headlines = r.perAI.filter((a) => a.headline);
+  const nodes = [
+    el("ul", { class: "plain" }, points.map((t) => el("li", { text: t }))),
+    el("h3", { text: "Verdicts" }),
+    overview,
+    headlines.length && el("ul", { class: "plain quotes" }, headlines.map((a) =>
+      el("li", {}, el("strong", { text: `${a.label}: ` }), a.headline))),
+  ];
+
+  if (r.findings.length) {
+    nodes.push(
+      el("h3", { text: "Who found what" }),
+      scroll(
+        head("Finding", ...r.labels),
+        el("tbody", {}, r.findings.map((f) => el("tr", {},
+          el("th", { scope: "row" }, el("span", { text: f.title }), el("span", { class: "muted small block", text: CATEGORY_LABEL[f.category] })),
+          r.labels.map((l) => f.bySource[l]
+            ? el("td", {}, el("span", { class: `pill r-${f.bySource[l]}`, text: SEV_LABEL[f.bySource[l]] }))
+            : miss()),
+        ))),
+      ),
+    );
+  }
+
+  if (r.verified_claims.length) {
+    nodes.push(
+      el("h3", { text: "Their story, AI by AI" }),
+      scroll(
+        head("Claim", ...r.labels),
+        el("tbody", {}, r.verified_claims.map((c) => el("tr", { class: c.conflict ? "conflict" : "" },
+          el("th", { scope: "row" }, el("span", { text: c.claim }), c.conflict && el("span", { class: "pill r-serious block-pill", text: "AIs disagree" })),
+          r.labels.map((l) => c.bySource[l]
+            ? el("td", { class: `s-${c.bySource[l]}`, text: cap(c.bySource[l]) })
+            : miss()),
+        ))),
+      ),
+    );
+  }
+
+  nodes.push(el("p", { class: "muted small", text:
+    "A finding only one AI reported isn't necessarily wrong — each one searches different sources — but open its source before relying on it." }));
+  return el("div", { class: "card compare-card" }, el("h2", { text: `How the ${n} AIs compare` }), ...nodes);
 }
 
 function renderReport(r) {
@@ -445,7 +539,7 @@ function renderReport(r) {
       : el("p", { class: "muted", text: "Nothing concerning turned up in public sources. That lowers the odds of a known problem; it doesn't rule one out." }),
   );
 
-  const nodes = [verdict, identity, findings];
+  const nodes = [verdict, multi && compareSection(r), identity, findings].filter(Boolean);
   if (r.verified_claims.length) {
     nodes.push(section("What they told you",
       el("table", { class: "claims" }, r.verified_claims.map((c) => el("tr", {},
